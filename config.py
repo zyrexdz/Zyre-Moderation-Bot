@@ -1,7 +1,10 @@
 import os
 import discord
+from dotenv import load_dotenv
 
-token = 'your token comes here'
+load_dotenv()
+
+token = os.getenv('DISCORD_TOKEN', 'your token comes here')
 
 db_path = 'database'
 bans_json = os.path.join(db_path, 'tempbans.json')
@@ -19,8 +22,8 @@ botfilter_json = os.path.join(db_path, 'filter_join_bot.json')
 bad_words_txt = "bad_words.txt"
 backup_path = 'backups'
 
-boss_id = #your id
-prefix = '/'
+boss_id = int(os.getenv('BOSS_ID', '0'))
+prefix = os.getenv('COMMAND_PREFIX', '/')
 
 def grab_intents():
     intents = discord.Intents.default()

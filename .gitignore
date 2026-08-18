@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Database & Runtime persistence
+database/
+backups/
+*.log
