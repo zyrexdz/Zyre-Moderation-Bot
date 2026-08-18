@@ -1,113 +1,96 @@
 # Zyre Moderation Bot
 
-A production-ready Discord moderation, security, and community engagement bot built with **discord.py**. Features an automated moderation suite, real-time security filters, backup engines, and community leveling systems.
+A Discord moderation, auto mod, and community bot built in Python with discord.py.
+
+<p align="center">
+  <img src="demo.gif" alt="Zyre Moderation Bot Demo" width="750"/>
+</p>
+
+## What It Does
+
+### Moderation
+* Slash commands: `/ban`, `/kick`, `/timeout`, `/warn`, `/slowmode`, `/purge`, `/nick`
+* Easy role management and moderator action logs
+
+### Auto Protection
+* **Anti Spam**: Stops rapid message flooding
+* **Anti Invite**: Blocks unauthorized Discord invite links
+* **Anti Swear**: Word filter with automatic warnings
+* **Join Filter**: Blocks suspicious new accounts or unwanted bots
+
+### Server Tools
+* **AFK System**: Set an AFK message and it notifies anyone who pings you
+* **Leveling & XP**: Member rank cards and leaderboards
+* **Giveaways & Reminders**: Timed giveaways and reminder alerts
+* **Backups**: Saves server roles and channel setups to JSON files
 
 ---
 
-## Features
+## Quick Setup
 
-### Moderation Suite
-- **Punishment Commands**: `/ban`, `/kick`, `/timeout`, `/warn`, `/slowmode`, `/purge`, and `/nick`.
-- **Role Hierarchy**: Command-based role assignments and permission management.
-- **Audit Trails**: Real-time logging of moderator actions and server events.
-
-### Server Protection & Filters
-- **Anti-Spam**: Auto-detects and suppresses rapid message flood attacks.
-- **Anti-Invite**: Filters unauthorized Discord invite links with configurable bypass roles.
-- **Anti-Swear**: Real-time text filtering with automatic warnings.
-- **Join Filter**: Restricts unverified bot additions and suspicious fresh accounts.
-
-### Community & Engagement
-- **AFK System**: Global & server AFK status messages with automatic mention mentions.
-- **Leveling & XP**: Activity-based leveling with customizable rank cards and leaderboard tracking.
-- **Giveaways & Reminders**: Scheduled automated giveaways and personal reminder alerts.
-- **Automated Backups**: Exports server roles, channels, and configuration snapshots to JSON.
+### Requirements
+* Python 3.10+ or Docker
+* Bot token from the [Discord Developer Portal](https://discord.com/developers/applications) with **Message Content**, **Server Members**, and **Presence** intents enabled.
 
 ---
 
-## Installation & Setup
+### Option 1: Docker (Recommended)
 
-### Prerequisites
-- Python 3.10+ or Docker & Docker Compose
-- Discord Bot Token with **Message Content Intent**, **Server Members Intent**, and **Presence Intent** enabled in the [Discord Developer Portal](https://discord.com/developers/applications).
-
----
-
-### Option A: Docker Compose (Recommended)
-
-1. Clone the repository:
+1. Clone the repo:
    ```bash
    git clone https://github.com/zyrexdz/Zyre-Moderation-Bot.git
    cd Zyre-Moderation-Bot
    ```
 
-2. Configure environment:
+2. Copy `.env.example` to `.env` and add your bot token:
    ```bash
    cp .env.example .env
-   # Edit .env and enter your DISCORD_TOKEN and BOSS_ID
    ```
 
-3. Start container:
+3. Run:
    ```bash
    docker compose up -d
    ```
 
 ---
 
-### Option B: Local Installation
+### Option 2: Local Install
 
-1. **Clone the repository**:
+1. Clone the repo:
    ```bash
    git clone https://github.com/zyrexdz/Zyre-Moderation-Bot.git
    cd Zyre-Moderation-Bot
    ```
 
-2. **Automated Setup Script**:
-   - **Linux / macOS**:
-     ```bash
-     chmod +x setup.sh
-     ./setup.sh
-     ```
-   - **Windows**:
-     ```cmd
-     setup.bat
-     ```
+2. Run setup:
+   * **Windows**: Run `setup.bat`
+   * **Linux / Mac**: Run `chmod +x setup.sh && ./setup.sh`
 
-3. **Manual Setup**:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   cp .env.example .env      # On Windows: copy .env.example .env
-   ```
+3. Put your bot token and user ID inside `.env`.
 
-4. **Launch the Bot**:
+4. Start the bot:
    ```bash
    python main.py
    ```
 
 ---
 
-## Configuration Variables (`.env`)
+## Config (`.env`)
 
-| Variable | Description |
-| :--- | :--- |
-| `DISCORD_TOKEN` | Discord Bot authentication token |
-| `BOSS_ID` | Discord User ID of the bot master / owner (bypasses permission checks) |
-| `COMMAND_PREFIX` | Default prefix for legacy text commands (Default: `/`) |
+```env
+DISCORD_TOKEN=your_token_here
+BOSS_ID=123456789012345678
+COMMAND_PREFIX=/
+```
 
 ---
 
-## Discord Bot Permissions
+## Permissions
 
-Ensure the bot is invited with the following permissions for full functionality:
-- `Administrator` (or `Manage Server`, `Manage Roles`, `Manage Channels`, `Kick Members`, `Ban Members`, `Moderate Members`)
-- `Send Messages`, `Embed Links`, `Manage Messages`
-- `Read Message History`
-- `View Audit Log`
+Give the bot `Administrator` (or `Manage Server`, `Manage Roles`, `Manage Channels`, `Kick Members`, `Ban Members`, `Moderate Members`) so it can moderate without permission errors.
 
 ---
 
 ## License
 
-Distributed under the [MIT License](LICENSE).
+MIT
