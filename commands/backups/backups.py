@@ -2,11 +2,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import os
-import re
 import json
 import logging
 import asyncio
-from utils.json_manager import write_data, read_data
+from utils.json_manager import write_data, read_data, safe_backup_path
 from utils.helpers import can_do
 from config import backup_path
 
@@ -43,17 +42,7 @@ class Backups(commands.Cog):
         return os.path.join(backup_path, str(sid), str(uid))
 
     def backup_file(self, sid, uid, name):
-        if not isinstance(name, str):
-            return None
-        cleaned = re.sub(r"[^A-Za-z0-9 _-]", "", name).strip()
-        if not cleaned or cleaned in (".", ".."):
-            return None
-        cleaned = cleaned[:80]
-        root = os.path.abspath(self.user_backup(sid, uid))
-        candidate = os.path.abspath(os.path.join(root, f"{cleaned}.json"))
-        if os.path.commonpath([root, candidate]) != root:
-            return None
-        return candidate
+        return safe_backup_path(self.user_backup(sid, uid), name)
 
     @app_commands.command(name="backup_create", description="💾 Create a backup")
     @app_commands.describe(name="Name for backup")

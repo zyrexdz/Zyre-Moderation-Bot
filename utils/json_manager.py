@@ -66,3 +66,18 @@ def get_words(the_file):
     except FileNotFoundError:
         logger.warning(f"{the_file} not found, returning empty list")
         return []
+
+import re as _re
+
+def safe_backup_path(base_dir, name):
+    if not isinstance(name, str):
+        return None
+    cleaned = _re.sub(r"[^A-Za-z0-9 _-]", "", name).strip()
+    if not cleaned or cleaned in (".", ".."):
+        return None
+    cleaned = cleaned[:80]
+    root = os.path.abspath(base_dir)
+    candidate = os.path.abspath(os.path.join(root, f"{cleaned}.json"))
+    if os.path.commonpath([root, candidate]) != root:
+        return None
+    return candidate

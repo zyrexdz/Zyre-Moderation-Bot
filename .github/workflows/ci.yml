@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Byte-compile every module
+        run: python -m compileall -q commands core utils main.py config.py
+
+      - name: Check backup names cannot escape the backup folder
+        run: |
+          python - <<'PY'
+          import os
+          import tempfile
+
+          from utils.json_manager import safe_backup_path
+
+          with tempfile.TemporaryDirectory() as tmp:
+              escape = safe_backup_path(tmp, "../../etc/passwd")
+              assert escape is not None
+              assert os.path.dirname(escape) == os.path.abspath(tmp)
+              assert safe_backup_path(tmp, "..") is None
+              assert safe_backup_path(tmp, ".") is None
+              assert safe_backup_path(tmp, "my backup-1") is not None
+          print("backup name sanitising ok")
+          PY
