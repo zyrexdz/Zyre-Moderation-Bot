@@ -1,5 +1,7 @@
 # Zyre Moderation Bot
 
+[![CI](https://github.com/zyrexdz/Zyre-Moderation-Bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zyrexdz/Zyre-Moderation-Bot/actions/workflows/ci.yml)
+
 A Discord moderation, auto mod, and community bot built in Python with discord.py.
 
 <p align="center">
