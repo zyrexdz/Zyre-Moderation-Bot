@@ -1,40 +1,53 @@
+import copy
 import json
 import os
+import tempfile
 import logging
 
 logger = logging.getLogger(__name__)
 
 data_cache = {}
 
+def _atomic_write(the_file, data):
+    directory = os.path.dirname(os.path.abspath(the_file)) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, the_file)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
 def setup_data(the_file, start_stuff):
     if not os.path.exists(the_file):
-        os.makedirs(os.path.dirname(the_file), exist_ok=True)
-        with open(the_file, 'w') as f:
-            json.dump(start_stuff, f, indent=4)
-        data_cache[the_file] = start_stuff
+        _atomic_write(the_file, start_stuff)
+        data_cache[the_file] = copy.deepcopy(start_stuff)
         logger.info(f"Created {the_file} with default data")
 
 def read_data(the_file):
-    if the_file in data_cache:
-        return data_cache[the_file]
-    
     try:
         if not os.path.exists(the_file):
+            data_cache.pop(the_file, None)
             return {}
-        with open(the_file, 'r') as f:
+        with open(the_file, 'r', encoding="utf-8") as f:
             data = json.load(f)
-            data_cache[the_file] = data
-            return data
+        data_cache[the_file] = data
+        return copy.deepcopy(data)
     except Exception as e:
         logger.error(f"Error loading {the_file}: {e}")
         return {}
 
 def write_data(the_file, data):
-    data_cache[the_file] = data
     try:
-        os.makedirs(os.path.dirname(the_file), exist_ok=True)
-        with open(the_file, 'w') as f:
-            json.dump(data, f, indent=4)
+        _atomic_write(the_file, data)
+        data_cache[the_file] = copy.deepcopy(data)
     except Exception as e:
         logger.error(f"Error saving {the_file}: {e}")
 

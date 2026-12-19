@@ -2,6 +2,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import os
+import re
 import json
 import logging
 import asyncio
@@ -40,6 +41,19 @@ class Backups(commands.Cog):
 
     def user_backup(self, sid, uid):
         return os.path.join(backup_path, str(sid), str(uid))
+
+    def backup_file(self, sid, uid, name):
+        if not isinstance(name, str):
+            return None
+        cleaned = re.sub(r"[^A-Za-z0-9 _-]", "", name).strip()
+        if not cleaned or cleaned in (".", ".."):
+            return None
+        cleaned = cleaned[:80]
+        root = os.path.abspath(self.user_backup(sid, uid))
+        candidate = os.path.abspath(os.path.join(root, f"{cleaned}.json"))
+        if os.path.commonpath([root, candidate]) != root:
+            return None
+        return candidate
 
     @app_commands.command(name="backup_create", description="💾 Create a backup")
     @app_commands.describe(name="Name for backup")
@@ -82,7 +96,10 @@ class Backups(commands.Cog):
 
         user_path = self.user_backup(srv.id, inter.user.id)
         os.makedirs(user_path, exist_ok=True)
-        the_file = os.path.join(user_path, f"{name}.json")
+        the_file = self.backup_file(srv.id, inter.user.id, name)
+        if not the_file:
+            await inter.followup.send("❌ Invalid backup name. Use letters, numbers, spaces, - or _ only.")
+            return
         write_data(the_file, data)
         
         await inter.followup.send(f"✅ Backup **{name}**  created successfully!")
@@ -93,10 +110,8 @@ class Backups(commands.Cog):
         if not await can_do(inter, "administrator"): 
             return await inter.response.send_message("❌ Admin only!", ephemeral=True)
 
-        user_path = self.user_backup(inter.guild_id, inter.user.id)
-        the_file = os.path.join(user_path, f"{name}.json")
-        
-        if not os.path.exists(the_file):
+        the_file = self.backup_file(inter.guild_id, inter.user.id, name)
+        if not the_file or not os.path.exists(the_file):
             return await inter.response.send_message("❌ Backup not found!", ephemeral=True)
 
         view = ConfirmLoadView(inter, name, self)
@@ -106,8 +121,9 @@ class Backups(commands.Cog):
         )
 
     async def execute_nuclear_restore(self, inter: discord.Interaction, name: str):
-        user_path = self.user_backup(inter.guild_id, inter.user.id)
-        the_file = os.path.join(user_path, f"{name}.json")
+        the_file = self.backup_file(inter.guild_id, inter.user.id, name)
+        if not the_file:
+            return
         data = read_data(the_file)
         srv = inter.guild
 
